@@ -1,0 +1,7 @@
+name: karate_exam
+tags: ["frontend", "fastapi"]
+lifecycle: sleep
+dev: []
+active: true
+Dependencies: []
+env: []
