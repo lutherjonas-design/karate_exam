@@ -1,0 +1,1 @@
+This is mostly an AI-learning Project (llama und coplilot). More Infos when I'm done doing the basic setup.
