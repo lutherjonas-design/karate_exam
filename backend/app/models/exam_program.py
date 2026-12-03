@@ -7,7 +7,7 @@ class ExamProgram(SQLModel, table=True):
     pillar: str = Field(nullable=False)
     subcategory: str | None = Field(default=None)
     aspect: str = Field(nullable=False)
-    max_points: float = Field(default=10.0)
+    max_points: float = Field(default=3.0)
     sort_order: int = Field(default=0)
 
 
@@ -16,5 +16,5 @@ class ExamProgramCreate(SQLModel):
     pillar: str
     subcategory: str | None = None
     aspect: str
-    max_points: float = 10.0
+    max_points: float = 3.0
     sort_order: int = 0
