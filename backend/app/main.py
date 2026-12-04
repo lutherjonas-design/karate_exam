@@ -11,6 +11,7 @@ from .routers.reception import router as reception_router
 from .routers.director import router as director_router
 from .routers.table import router as table_router
 from .routers.announcer import router as announcer_router
+from .routers.info import router as info_router
 
 
 @asynccontextmanager
@@ -27,6 +28,7 @@ app.include_router(reception_router)
 app.include_router(director_router)
 app.include_router(table_router)
 app.include_router(announcer_router)
+app.include_router(info_router)
 
 
 @app.get("/")

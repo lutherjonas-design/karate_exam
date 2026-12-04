@@ -8,12 +8,12 @@ from .student_Handler import student_repository
 class DBHandler:
     def __init__(
         self,
-        student=None,
-        exam=None,
-        exam_group=None,
-        exam_program=None,
-        participant=None,
-        score=None,
+        student,
+        exam,
+        exam_group,
+        exam_program,
+        participant,
+        score,
     ):
         self.student = student
         self.exam = exam

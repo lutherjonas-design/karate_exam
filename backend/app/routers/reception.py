@@ -4,6 +4,7 @@ from sqlmodel import Session
 
 from ..db.DB_Handler import db
 from ..db.session import get_session
+from ..enums import BeltIntEnum, BeltStrEnum
 from ..models.participant import ParticipantCreate
 from ..models.student import StudentCreate
 
@@ -37,7 +38,7 @@ def register_participant(
 class WalkInRequest(StudentCreate):
     exam_id: int
     group_id: int
-    target_belt: str
+    target_belt: BeltStrEnum | BeltIntEnum
     table_number: int | None = None
     is_present: bool = True
     passed: bool | None = None

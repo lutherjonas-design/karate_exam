@@ -1,5 +1,6 @@
 from sqlmodel import Session, select
 
+from ..enums import BeltStrEnum
 from ..models.exam_program import ExamProgram, ExamProgramCreate
 from .DB_Handler import db
 
@@ -8,16 +9,7 @@ def seed_default_programs(session: Session) -> list[ExamProgram]:
     if session.exec(select(ExamProgram).limit(1)).first() is not None:
         return []
 
-    belts = [
-        "white",
-        "yellow",
-        "orange",
-        "green",
-        "blue",
-        "purple",
-        "brown",
-        "black",
-    ]
+    belts = list(BeltStrEnum)
     items: list[ExamProgramCreate] = []
     for belt_index, belt in enumerate(belts):
         items.extend(
