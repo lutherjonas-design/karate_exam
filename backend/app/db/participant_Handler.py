@@ -11,6 +11,20 @@ from .student_Handler import student_repository
 
 
 class ParticipantRepository:
+    def get_unique_tables_active_group(
+        self
+        ,session:Session
+        ,exam_id: int
+        ,group_id: int
+
+    ):
+        statement = select(Participant.table_number).where(
+            Participant.exam_id==exam_id
+            ,Participant.group_id == group_id
+            ,Participant.table_number.is_not(None)
+        ).distinct().order_by(Participant.table_number)
+        return list(session.exec(statement).all())
+    
     def add(
         self,
         session: Session,

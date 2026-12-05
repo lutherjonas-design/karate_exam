@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+const fallbackTables = [1, 2, 3]
 
 const modes = [
   {
@@ -36,10 +38,49 @@ const modes = [
 ]
 
 export function ModeSelectorPage() {
+  const [tables, setTables] = useState(fallbackTables)
   const [selectedTables, setSelectedTables] = useState<Record<string, string>>({
     '/table': '1',
     '/announcer': '1',
   })
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadTables() {
+      try {
+        const response = await fetch('/api/info/tables', { signal: controller.signal })
+        if (response.status === 404) return
+        if (!response.ok) {
+          throw new Error(`Tischliste konnte nicht geladen werden (${response.status}).`)
+        }
+
+        const payload: unknown = await response.json()
+        if (!Array.isArray(payload)) {
+          throw new Error('Die Tischliste hat ein unerwartetes Format.')
+        }
+        if (payload.length === 0) return
+        if (!payload.every((table: unknown): table is number => (
+          typeof table === 'number' && Number.isInteger(table) && table > 0
+        ))) {
+          throw new Error('Die Tischliste hat ein unerwartetes Format.')
+        }
+
+        const firstTable = String(payload[0])
+        setTables(payload)
+        setSelectedTables({
+          '/table': firstTable,
+          '/announcer': firstTable,
+        })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Tischliste konnte nicht geladen werden.', error)
+      }
+    }
+
+    void loadTables()
+    return () => controller.abort()
+  }, [])
 
   function openTableCard(href: string) {
     window.location.assign(`${href}/${selectedTables[href] ?? '1'}`)
@@ -88,8 +129,8 @@ export function ModeSelectorPage() {
                       [mode.href]: event.target.value,
                     }))}
                   >
-                    {Array.from({ length: 8 }, (_, index) => (
-                      <option key={index + 1} value={index + 1}>Tisch {index + 1}</option>
+                    {tables.map((table) => (
+                      <option key={table} value={table}>Tisch {table}</option>
                     ))}
                   </select>
                   <a

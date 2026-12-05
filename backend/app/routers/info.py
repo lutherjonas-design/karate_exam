@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from ..db.session import get_session
 from ..enums import BELT_INFO
 from ..models.exam_program import ExamProgram
 from ..db.seed import DIRECTION_LABELS,STANCE_LABELS
+from ..db.DB_Handler import db
 
 router = APIRouter(prefix="/api/info", tags=["info"])
 
@@ -20,7 +21,17 @@ def list_stances() -> dict[str, str]:
 
 
 @router.get("/tables")
-def table_amount
+def list_tables(
+    session: Session = Depends(get_session),
+):
+    active = db.exam.get_active(session)
+    if active is None:
+        raise HTTPException(status_code=404, detail="No active exam")
+    group = db.exam_group.get_active(session, active.id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="No active Group")
+    
+    return db.participant.get_unique_tables_active_group(session,active.id,group.id)
 
 
 @router.get("/direction")
