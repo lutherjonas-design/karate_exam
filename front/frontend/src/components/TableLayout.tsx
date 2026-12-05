@@ -18,16 +18,16 @@ interface TableLayoutProps {
   onScoreChange: (participantId: number, criterionIndex: number) => void
 }
 
-const belts = ['Green belt', 'Orange belt', 'Blue belt', 'Brown belt']
+const belts = ['Grüngurt', 'Orangegurt', 'Blaugurt', 'Braungurt']
 const criteria = [
-  { name: 'Kihon', detail: 'Basics' },
-  { name: 'Kata', detail: 'Forms' },
-  { name: 'Kumite', detail: 'Sparring' },
-  { name: 'Focus', detail: 'Spirit' },
-  { name: 'Etiquette', detail: 'Dojo' },
+  { name: 'Kihon', detail: 'Grundschule' },
+  { name: 'Kata', detail: 'Formen' },
+  { name: 'Kumite', detail: 'Kampf' },
+  { name: 'Fokus', detail: 'Geist' },
+  { name: 'Etikette', detail: 'Dojo' },
 ]
 
-const scoreNames = ['Not scored', 'Developing', 'Proficient', 'Excellent']
+const scoreNames = ['Nicht bewertet', 'Im Training', 'Gut', 'Sehr gut']
 
 function scoreLabel(score: Score) {
   return score === 0 ? '—' : score
@@ -50,12 +50,12 @@ export function TableLayout({
     <section className="table-layout" id="grading" aria-labelledby="table-title">
       <div className="table-sticky-header">
         <div className="table-context">
-          <span className="table-kicker"><span className="table-live-dot" /> LIVE GRADING</span>
+          <span className="table-kicker"><span className="table-live-dot" /> LIVE-BEWERTUNG</span>
           <div className="table-heading-line">
-            <h2 id="table-title">Grading matrix</h2>
+            <h2 id="table-title">Bewertungsmatrix</h2>
             <span className="table-divider">/</span>
             <label className="select-wrap">
-              <span className="sr-only">Select belt</span>
+              <span className="sr-only">Gürtelfarbe auswählen</span>
               <select value={activeBelt} onChange={(event) => onBeltChange(event.target.value)}>
                 {belts.map((belt) => <option key={belt}>{belt}</option>)}
               </select>
@@ -64,8 +64,8 @@ export function TableLayout({
           </div>
         </div>
         <div className="table-tools">
-          <div className="table-tabs" role="group" aria-label="Select grading table">
-            {['Table 01', 'Table 02'].map((table) => (
+          <div className="table-tabs" role="group" aria-label="Prüfungstisch auswählen">
+            {Array.from({ length: 8 }, (_, index) => `Table ${index + 1}`).map((table) => (
               <button
                 type="button"
                 className={activeTable === table ? 'table-tab table-tab-active' : 'table-tab'}
@@ -77,27 +77,27 @@ export function TableLayout({
               </button>
             ))}
           </div>
-          <button type="button" className="table-menu" aria-label="Grading matrix options">···</button>
+          <button type="button" className="table-menu" aria-label="Optionen zur Bewertungsmatrix">···</button>
         </div>
       </div>
 
       <div className="matrix-summary">
-        <span><strong>{activeTable}</strong><span className="summary-separator">·</span>{activeBelt} candidates</span>
-        <span className="matrix-count">{graded} of {participants.length} started</span>
+        <span><strong>{activeTable}</strong><span className="summary-separator">·</span>{activeBelt} Prüflinge</span>
+        <span className="matrix-count">{graded} von {participants.length} begonnen</span>
       </div>
 
       <div className="matrix-scroll">
         <table className="grading-matrix">
           <thead>
             <tr>
-              <th className="candidate-heading">CANDIDATE</th>
+              <th className="candidate-heading">PRÜFLING</th>
               {criteria.map((criterion) => (
                 <th key={criterion.name}>
                   <span>{criterion.name}</span>
                   <small>{criterion.detail}</small>
                 </th>
               ))}
-              <th className="result-heading">RESULT</th>
+              <th className="result-heading">ERGEBNIS</th>
             </tr>
           </thead>
           <tbody>
@@ -120,8 +120,8 @@ export function TableLayout({
                         type="button"
                         className={`score-cell score-${score}`}
                         onClick={() => onScoreChange(participant.id, criterionIndex)}
-                        aria-label={`${participant.name}, ${criteria[criterionIndex].name}: ${scoreNames[score]}. Click to change score.`}
-                        title={`${scoreNames[score]} · click to change`}
+                        aria-label={`${participant.name}, ${criteria[criterionIndex].name}: ${scoreNames[score]}. Klicken zum Ändern.`}
+                        title={`${scoreNames[score]} · zum Ändern klicken`}
                       >
                         {scoreLabel(score)}
                       </button>
@@ -129,7 +129,7 @@ export function TableLayout({
                   ))}
                   <td className="result-cell">
                     <span className={complete ? 'result-pill result-pass' : 'result-pill result-pending'}>
-                      {complete ? (total >= 13 ? 'Pass' : 'Review') : `${scored}/${criteria.length}`}
+                      {complete ? (total >= 13 ? 'Bestanden' : 'Wiederholen') : `${scored}/${criteria.length}`}
                     </span>
                   </td>
                 </tr>
@@ -141,12 +141,12 @@ export function TableLayout({
 
       <div className="matrix-footer">
         <div className="score-legend">
-          <span className="legend-title">SCORE</span>
-          <span><i className="legend-score score-1">1</i> Developing</span>
-          <span><i className="legend-score score-2">2</i> Proficient</span>
-          <span><i className="legend-score score-3">3</i> Excellent</span>
+          <span className="legend-title">WERTUNG</span>
+          <span><i className="legend-score score-1">1</i> Im Training</span>
+          <span><i className="legend-score score-2">2</i> Gut</span>
+          <span><i className="legend-score score-3">3</i> Sehr gut</span>
         </div>
-        <button type="button" className="rubric-button">View rubric <span aria-hidden="true">↗</span></button>
+        <button type="button" className="rubric-button">Bewertungskriterien <span aria-hidden="true">↗</span></button>
       </div>
     </section>
   )

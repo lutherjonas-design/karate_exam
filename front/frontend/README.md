@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Gürtelprüfung
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript, Vite, and Tailwind frontend for the club's grading workflow.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run `npm run dev` from this directory. Vite proxies `/api` requests to
+`http://127.0.0.1:8000`; start the FastAPI backend there to use the admin API.
 
-## React Compiler
+## Modes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `/` — mode selector
+- `/table?table=1` — grading table (tables 1–8)
+- `/admin` — create exams, view exams, and activate an exam
+- `/reception`, `/director`, `/announcer` — role-mode entry pages
 
-## Expanding the Oxlint configuration
+The admin page uses `GET /api/admin/exams`, `POST /api/admin/exams` with
+`{ "title": "...", "exam_date": "YYYY-MM-DD" }`, and
+`POST /api/admin/exams/{exam_id}/activate`.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Run `npm run build` and `npm run lint` to validate the frontend.
