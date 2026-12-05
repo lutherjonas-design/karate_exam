@@ -1,6 +1,11 @@
 from sqlmodel import Session, select
 
-from ..models.participant import Participant, ParticipantCreate
+from ..models.exam_group import ExamGroup
+from ..models.participant import (
+    Participant,
+    ParticipantCreate,
+    ParticipantUpdate,
+)
 from ..models.student import Student, StudentCreate
 from .student_Handler import student_repository
 
@@ -38,6 +43,18 @@ class ParticipantRepository:
     def get_by_id(self, session:Session, participant_id:int)->Participant | None:
         return session.get(Participant,participant_id)
 
+    def get_with_student(
+        self,
+        session: Session,
+        participant_id: int,
+    ) -> tuple[Participant, Student] | None:
+        statement = (
+            select(Participant, Student)
+            .join(Student)
+            .where(Participant.id == participant_id)
+        )
+        return session.exec(statement).first()
+
     def get_by_exam(
         self,
         session: Session,
@@ -46,6 +63,19 @@ class ParticipantRepository:
         statement = (
             select(Participant, Student)
             .join(Student, Participant.student_id == Student.id)
+            .where(Participant.exam_id == exam_id)
+        )
+        return list(session.exec(statement).all())
+
+    def get_reception_roster_by_exam(
+        self,
+        session: Session,
+        exam_id: int,
+    ) -> list[tuple[Participant, Student, ExamGroup | None]]:
+        statement = (
+            select(Participant, Student, ExamGroup)
+            .join(Student)
+            .outerjoin(ExamGroup)
             .where(Participant.exam_id == exam_id)
         )
         return list(session.exec(statement).all())
@@ -96,6 +126,39 @@ class ParticipantRepository:
             return None
 
         participant.table_number = table_number
+        session.add(participant)
+        session.commit()
+        session.refresh(participant)
+        return participant
+
+    def assign_group(
+        self,
+        session: Session,
+        participant_id: int,
+        group_id: int,
+    ) -> Participant | None:
+        participant = session.get(Participant, participant_id)
+        if participant is None:
+            return None
+
+        participant.group_id = group_id
+        session.add(participant)
+        session.commit()
+        session.refresh(participant)
+        return participant
+
+    def update(
+        self,
+        session: Session,
+        participant_id: int,
+        data: ParticipantUpdate,
+    ) -> Participant | None:
+        participant = session.get(Participant, participant_id)
+        if participant is None:
+            return None
+
+        for field, value in data.model_dump(exclude_unset=True).items():
+            setattr(participant, field, value)
         session.add(participant)
         session.commit()
         session.refresh(participant)

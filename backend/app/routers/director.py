@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-
+from pydantic import BaseModel
 from sqlmodel import Session
 
 from ..db.DB_Handler import db
@@ -9,30 +9,47 @@ from ..db.session import get_session
 router = APIRouter(prefix="/api/director", tags=["director"])
 
 
-@router.get("/active-exam")
-def view_active_exam(session: Session = Depends(get_session)):
+class TableAssignRequest(BaseModel):
+    table_number: int | None
+
+
+@router.get("/exam-groups")
+def view_exam_groups(session: Session = Depends(get_session)):
     active = db.exam.get_active(session)
     if active is None:
         raise HTTPException(status_code=404, detail="No active exam")
 
-    participants = [
-        {"participant": participant, "student": student}
-        for participant, student in db.participant.get_by_exam(session, active.id)
-    ]
     return {
         "exam": active,
         "groups": db.exam_group.get_by_exam(session, active.id),
-        "participants": participants,
     }
+
+
+@router.get("/active-participants")
+def view_active_participants(session: Session = Depends(get_session)):
+    active = db.exam.get_active(session)
+    if active is None:
+        raise HTTPException(status_code=404, detail="No active exam")
+
+    groups = db.exam_group.get_by_exam(session, active.id)
+    active_group = next((g for g in groups if g.status == "active"), None)
+    if active_group is None:
+        return []
+
+    return [
+        {"participant": participant, "student": student}
+        for participant, student in db.participant.get_by_exam(session, active.id)
+        if participant.group_id == active_group.id
+    ]
 
 
 @router.patch("/participants/{participant_id}/table")
 def assign_table(
     participant_id: int,
-    table_number: int | None,
+    data: TableAssignRequest,
     session: Session = Depends(get_session),
 ):
-    result = db.participant.assign_table(session, participant_id, table_number)
+    result = db.participant.assign_table(session, participant_id, data.table_number)
     if result is None:
         raise HTTPException(status_code=404, detail="Participant not found")
     return result

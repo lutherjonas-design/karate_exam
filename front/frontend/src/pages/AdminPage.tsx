@@ -1,58 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { formatExamDate, isExam, requestJson, type Exam } from '../api/admin'
 import { StandardLayout } from '../components/StandardLayout'
-
-interface Exam {
-  id: number
-  title: string
-  exam_date: string
-  is_active: boolean
-}
-
-function isExam(value: unknown): value is Exam {
-  if (typeof value !== 'object' || value === null) return false
-  const exam = value as Record<string, unknown>
-  return (
-    Number.isInteger(exam.id) &&
-    typeof exam.title === 'string' &&
-    typeof exam.exam_date === 'string' &&
-    typeof exam.is_active === 'boolean'
-  )
-}
-
-async function requestJson(path: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(path, init)
-  const responseText = await response.text()
-  let payload: unknown
-
-  if (responseText) {
-    try {
-      payload = JSON.parse(responseText) as unknown
-    } catch {
-      if (response.ok) {
-        throw new Error('Der Server hat eine ungültige Antwort gesendet.')
-      }
-    }
-  }
-
-  if (!response.ok) {
-    const detail =
-      typeof payload === 'object' && payload !== null && 'detail' in payload
-        ? payload.detail
-        : undefined
-    const message = typeof detail === 'string' ? detail : detail ? JSON.stringify(detail) : response.statusText
-    throw new Error(message || `Anfrage fehlgeschlagen (${response.status}).`)
-  }
-
-  return payload
-}
-
-function formatExamDate(value: string) {
-  const date = new Date(`${value}T00:00:00`)
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(date)
-}
 
 export function AdminPage() {
   const [exams, setExams] = useState<Exam[]>([])
@@ -185,7 +134,15 @@ export function AdminPage() {
               <p className="admin-empty">Es sind noch keine Prüfungen angelegt.</p>
             ) : (
               exams.map((exam) => (
-                <article className={`exam-item${exam.is_active ? ' exam-item-active' : ''}`} key={exam.id}>
+                <article
+                  className={`exam-item exam-item-clickable${exam.is_active ? ' exam-item-active' : ''}`}
+                  key={exam.id}
+                >
+                  <a
+                    className="exam-item-link"
+                    href={`/admin/exams/${exam.id}`}
+                    aria-label={`${exam.title} – Gruppen verwalten`}
+                  />
                   <div className="exam-item-main">
                     <div className="exam-item-title-row">
                       <h3>{exam.title}</h3>
@@ -199,7 +156,10 @@ export function AdminPage() {
                     <button
                       type="button"
                       className="button button-secondary"
-                      onClick={() => void activateExam(exam)}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        void activateExam(exam)
+                      }}
                       disabled={activatingExamId !== null}
                     >
                       {activatingExamId === exam.id ? 'Wird aktiviert …' : 'Aktivieren'}

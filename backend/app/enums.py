@@ -1,8 +1,7 @@
 from enum import IntEnum, StrEnum
 
 class BeltIntEnum(IntEnum):
-    KYU_9 = 90  # Weiß
-    KYU_8_5 = 85  # Weiß-Gelb
+    KYU_9 = 90  # Weiß-Gelb
     KYU_8 = 80  # Gelb
     KYU_7_5 = 75  # Gelb-Orange
     KYU_7 = 70  # Orange
@@ -16,8 +15,7 @@ class BeltIntEnum(IntEnum):
     KYU_1 = 10  # 3. Braun
 
 class BeltStrEnum(StrEnum):
-    KYU_9 = "9 Kyu"  # Weiß
-    KYU_8_5 = "8.5 Kyu"  # Weiß-Gelb
+    KYU_9 = "9 Kyu"  # Weiß-Gelb
     KYU_8 = "8 KYU"  # Gelb
     KYU_7_5 = "7.5 Kyu"  # Gelb-Orange
     KYU_7 = "7 Kyu"  # Orange
@@ -34,13 +32,8 @@ class BeltStrEnum(StrEnum):
 BELT_INFO: dict[BeltIntEnum, dict] = {
     BeltIntEnum.KYU_9: {
         "str_value": BeltStrEnum.KYU_9.value,
-        "color_name": "Weiß",
-        "colors": ["#FFFFFF"],
-    },
-    BeltIntEnum.KYU_8_5: {
-        "str_value": BeltStrEnum.KYU_8_5.value,
         "color_name": "Weiß-Gelb",
-        "colors": ["#FFFFFF", "#FFD700"],
+        "colors": ["#FFFFFF","#FFD700"],
     },
     BeltIntEnum.KYU_8: {
         "str_value": BeltStrEnum.KYU_8.value,

@@ -12,6 +12,13 @@ class StudentRepository:
         session.refresh(db_obj)
         return db_obj
 
+    def get(self, session:Session, first_name:str, last_name: str)->Student| None:
+        student = select(Student).where(
+            Student.first_name == first_name,
+            Student.last_name == last_name,
+        )
+        return session.exec(student).first()
+
     def get_all(self, session: Session) -> list[Student]:
         return list(session.exec(select(Student)).all())
 

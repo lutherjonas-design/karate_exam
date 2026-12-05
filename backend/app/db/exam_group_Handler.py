@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 
 from .exam_Handler import exam_repository
 from ..models.exam_group import ExamGroup, ExamGroupCreate, GroupStatus
+from ..models.participant import Participant
 
 
 class ExamGroupRepository:
@@ -20,6 +21,23 @@ class ExamGroupRepository:
 
     def get_by_id(self, session: Session, group_id: int) -> ExamGroup | None:
         return session.get(ExamGroup,group_id)
+
+    def delete(self, session: Session, group_id: int) -> bool:
+        group = session.get(ExamGroup, group_id)
+        if group is None:
+            return False
+
+        assigned_participant_id = session.exec(
+            select(Participant.id)
+            .where(Participant.group_id == group_id)
+            .limit(1)
+        ).first()
+        if assigned_participant_id is not None:
+            raise ValueError("Cannot delete a group while participants are assigned to it")
+
+        session.delete(group)
+        session.commit()
+        return True
 
     def set_status(
         self,

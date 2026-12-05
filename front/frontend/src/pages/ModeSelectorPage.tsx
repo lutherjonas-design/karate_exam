@@ -85,8 +85,8 @@ export function ModeSelectorPage() {
       </section>
 
       <footer className="mode-footer">
-        <span>GÜRTELPRÜFUNG</span>
-        <span>Wähle einen Modus, um fortzufahren.</span>
+        <span>später</span>
+        <span>....</span>
       </footer>
     </main>
   )
