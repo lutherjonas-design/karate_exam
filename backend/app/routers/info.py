@@ -1,8 +1,32 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlmodel import Session, select
+
+from ..db.session import get_session
 from ..enums import BELT_INFO
+from ..models.exam_program import ExamProgram
+from ..db.seed import DIRECTION_LABELS,STANCE_LABELS
 
 router = APIRouter(prefix="/api/info", tags=["info"])
 
-@router.get("/api/belts")
+
+@router.get("/belts")
 def list_belts() -> list[dict]:
     return [{"int_value": rank.value, **info} for rank, info in BELT_INFO.items()]
+
+
+@router.get("/stances")
+def list_stances() -> dict[str, str]:
+    return STANCE_LABELS
+
+
+@router.get("/direction")
+def list_direction() -> dict[str, str]:
+    return DIRECTION_LABELS
+
+
+@router.get("/exam-program", response_model=list[ExamProgram])
+def list_exam_program(
+    session: Session = Depends(get_session),
+) -> list[ExamProgram]:
+    statement = select(ExamProgram).order_by(ExamProgram.sort_order)
+    return list(session.exec(statement).all())

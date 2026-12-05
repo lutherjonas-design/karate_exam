@@ -47,6 +47,15 @@ def lock_group(group_id: int, session: Session = Depends(get_session)):
     return result
 
 
+@router.post("/groups/{group_id}/active")
+def active_group(group_id: int, session: Session = Depends(get_session)):
+    result = db.exam_group.set_active(session, group_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Group not found or not in active exam")
+    db.score.init_missing_for_group(session, group_id)
+    return result
+
+
 @router.post("/groups/{group_id}/unlock")
 def unlock_group(group_id: int, session: Session = Depends(get_session)):
     result = db.exam_group.set_status(session, group_id, "open")

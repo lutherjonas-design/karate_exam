@@ -13,6 +13,7 @@ class ExamProgram(SQLModel, table=True):
     aspect: str = Field(nullable=False)
     max_points: float = Field(default=3.0)
     sort_order: int = Field(default=0)
+    is_scored: bool = Field(default=True)
 
 
 class ExamProgramCreate(SQLModel):
@@ -22,6 +23,7 @@ class ExamProgramCreate(SQLModel):
     aspect: str
     max_points: float = 3.0
     sort_order: int = 0
+    is_scored: bool = True
 
     @field_validator("target_belt", mode="before")
     @classmethod

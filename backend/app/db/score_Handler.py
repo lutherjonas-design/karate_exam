@@ -33,7 +33,8 @@ class ScoreRepository:
         created: list[Score] = []
         for participant in participants:
             program_statement = select(ExamProgram).where(
-                ExamProgram.target_belt == participant.target_belt
+                ExamProgram.target_belt == participant.target_belt,
+                ExamProgram.is_scored == True
             )
             programs = list(session.exec(program_statement).all())
 
@@ -50,8 +51,6 @@ class ScoreRepository:
                     {
                         "participant_id": participant.id,
                         "exam_program_id": program.id,
-                        "points": None,
-                        "note": None,
                     }
                 )
                 db_obj = Score.model_validate(validated)
@@ -68,37 +67,15 @@ class ScoreRepository:
         self,
         session: Session,
         participant_id: int,
-    ) -> list[dict]:
-        statement = (
-            select(Score, ExamProgram)
-            .join(ExamProgram, Score.exam_program_id == ExamProgram.id)
-            .where(Score.participant_id == participant_id)
-        )
-        items = []
-        for score, exam_program in session.exec(statement).all():
-            items.append(
-                {
-                    "id": score.id,
-                    "participant_id": score.participant_id,
-                    "exam_program_id": score.exam_program_id,
-                    "points": score.points,
-                    "note": score.note,
-                    "pillar": exam_program.pillar,
-                    "subcategory": exam_program.subcategory,
-                    "aspect": exam_program.aspect,
-                    "sort_order": exam_program.sort_order,
-                    "max_points": exam_program.max_points,
-                    "target_belt": exam_program.target_belt,
-                }
-            )
-        return items
+    ) -> list[Score]:
+        statement = select(Score).where(Score.participant_id == participant_id)
+        return list(session.exec(statement).all())
 
     def update(
         self,
         session: Session,
         score_id: int,
         points: float | None,
-        note: str | None,
     ) -> Score | None:
         score = session.get(Score, score_id)
         if score is None:
@@ -114,7 +91,6 @@ class ScoreRepository:
                 )
 
         score.points = points
-        score.note = note
         session.add(score)
         session.commit()
         session.refresh(score)

@@ -18,7 +18,7 @@ from .routers.info import router as info_router
 async def lifespan(app: FastAPI):
     init_db()
     with Session(engine) as session:
-        seed_default_programs(session)
+        seed_default_programs(session,True)
     yield
 
 

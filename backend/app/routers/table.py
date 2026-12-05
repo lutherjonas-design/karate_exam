@@ -14,12 +14,18 @@ def get_table_roster(
     table_number: int,
     session: Session = Depends(get_session),
 ):
-    active = db.exam.get_active(session)
-    if active is None:
+    exam = db.exam.get_active(session)
+
+    if exam is None:
         raise HTTPException(status_code=404, detail="No active exam")
 
+    group = db.exam_group.get_active(session, exam.id)
+
+    if group is None:
+            raise HTTPException(status_code=404, detail="No active Group")
+    
     roster = []
-    rows = db.participant.get_by_table(session, active.id, table_number)
+    rows = db.participant.get_by_table(session, exam.id, group.id, table_number)
     for participant, student in rows:
         if not participant.is_present:
             continue
@@ -38,11 +44,10 @@ def get_table_roster(
 def update_score(
     score_id: int,
     points: float | None = None,
-    note: str | None = None,
     session: Session = Depends(get_session),
 ):
     try:
-        result = db.score.update(session, score_id, points, note)
+        result = db.score.update(session, score_id, points)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if result is None:

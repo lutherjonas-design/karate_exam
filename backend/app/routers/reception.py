@@ -7,10 +7,25 @@ from ..db.session import get_session
 from ..enums import BeltIntEnum, BeltStrEnum
 from ..models.participant import ParticipantCreate
 from ..models.student import StudentCreate
+from ..models.exam_group import GroupStatus
 
 
 router = APIRouter(prefix="/api/reception", tags=["reception"])
 
+def ensure_participant_unlocked(session: Session, participant_id: int) -> None:
+    participant = db.participant.get_by_id(session, participant_id)
+    if participant is None:
+        raise HTTPException(status_code=404, detail="Participant not found")
+
+    if participant.group_id is None:
+        return  # Unassigned participants are always editable by reception
+
+    group = db.exam_group.get_by_id(session, participant.group_id)
+    if group is not None and group.status != GroupStatus.OPEN:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Group '{group.name}' is {group.status.value} and cannot be modified at reception",
+        )
 
 @router.get("/students")
 def search_or_list_students(
@@ -37,12 +52,11 @@ def register_participant(
 
 class WalkInRequest(StudentCreate):
     exam_id: int
-    group_id: int
     target_belt: BeltStrEnum | BeltIntEnum
-    table_number: int | None = None
     is_present: bool = True
-    passed: bool | None = None
-    certificate_printed: bool = False
+    photo_allowed: bool = False
+    paid: bool = False
+    notes: str | None = None
 
 
 @router.post("/walk-ins")
@@ -62,12 +76,11 @@ def register_walk_in(
     }
     participant_data = {
         "exam_id": data.exam_id,
-        "group_id": data.group_id,
         "target_belt": data.target_belt,
-        "table_number": data.table_number,
         "is_present": data.is_present,
-        "passed": data.passed,
-        "certificate_printed": data.certificate_printed,
+        "photo_allowed": data.photo_allowed,
+        "paid": data.paid,
+        "notes": data.notes,
     }
     return db.participant.add_walk_in(session, student_data, participant_data)
 
@@ -97,12 +110,12 @@ def list_certificates(session: Session = Depends(get_session)):
     ]
 
 
-@router.post("/participants/{participant_id}/certificate-printed")
-def mark_certificate_printed(
+@router.post("/participants/{participant_id}/certificate-written")
+def mark_certificate_written(
     participant_id: int,
     session: Session = Depends(get_session),
 ):
-    result = db.participant.set_certificate_printed(session, participant_id)
+    result = db.participant.set_certificate_written(session, participant_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Participant not found")
     return result

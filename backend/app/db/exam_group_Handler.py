@@ -1,5 +1,6 @@
 from sqlmodel import Session, select
 
+from .exam_Handler import exam_repository
 from ..models.exam_group import ExamGroup, ExamGroupCreate, GroupStatus
 
 
@@ -17,6 +18,9 @@ class ExamGroupRepository:
         statement = select(ExamGroup).where(ExamGroup.exam_id == exam_id)
         return list(session.exec(statement).all())
 
+    def get_by_id(self, session: Session, group_id: int) -> ExamGroup | None:
+        return session.get(ExamGroup,group_id)
+
     def set_status(
         self,
         session: Session,
@@ -33,6 +37,38 @@ class ExamGroupRepository:
         session.refresh(group)
         return group
 
+    def get_active(self, session: Session, exam_id: int) -> ExamGroup | None:
+        statement = select(ExamGroup).where(
+            ExamGroup.status == GroupStatus.ACTIVE
+            ,ExamGroup.exam_id == exam_id    
+        )
+        return session.exec(statement).first()
+
+    def set_active(
+            self,
+            session: Session,
+            group_id: int
+    )-> ExamGroup | None:
+        target = session.get(ExamGroup, group_id)
+        if target is None:
+            return None
+        
+        active_exam = exam_repository.get_active(session)
+        if active_exam is None or target.exam_id != active_exam.id:
+            return None
+        groups = list(session.exec(select(ExamGroup).where(
+            ExamGroup.exam_id == active_exam.id
+            ,ExamGroup.status == GroupStatus.ACTIVE
+        )))
+        for group in groups:
+            group.status = GroupStatus.LOCKED
+
+        target.status = GroupStatus.ACTIVE
+        session.add(target)
+        session.commit()
+        session.refresh(target)
+        return target
+        
 
 exam_group_repository = ExamGroupRepository()
 

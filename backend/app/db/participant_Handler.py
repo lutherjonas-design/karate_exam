@@ -35,6 +35,9 @@ class ParticipantRepository:
 
         return self.add(session, data)
 
+    def get_by_id(self, session:Session, participant_id:int)->Participant | None:
+        return session.get(Participant,participant_id)
+
     def get_by_exam(
         self,
         session: Session,
@@ -51,14 +54,17 @@ class ParticipantRepository:
         self,
         session: Session,
         exam_id: int,
+        group_id: int,
         table_number: int,
     ) -> list[tuple[Participant, Student]]:
         statement = (
             select(Participant, Student)
             .join(Student, Participant.student_id == Student.id)
             .where(
-                Participant.exam_id == exam_id,
-                Participant.table_number == table_number,
+                Participant.group_id == group_id
+                ,Participant.exam_id == exam_id
+                ,Participant.table_number == table_number
+                ,Participant.is_present == True
             )
         )
         return list(session.exec(statement).all())
@@ -126,17 +132,17 @@ class ParticipantRepository:
         )
         return list(session.exec(statement).all())
 
-    def set_certificate_printed(
+    def set_certificate_written(
         self,
         session: Session,
         participant_id: int,
-        certificate_printed: bool = True,
+        certificate_written: bool = True,
     ) -> Participant | None:
         participant = session.get(Participant, participant_id)
         if participant is None:
             return None
 
-        participant.certificate_printed = certificate_printed
+        participant.certificate_written = certificate_written
         session.add(participant)
         session.commit()
         session.refresh(participant)

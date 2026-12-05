@@ -7,6 +7,7 @@ from sqlmodel import Field, SQLModel
 class GroupStatus(str, Enum):
     OPEN = "open"
     LOCKED = "locked"
+    ACTIVE = "active"
     FINISHED = "finished"
 
 

@@ -13,4 +13,3 @@ class Exam(SQLModel, table=True):
 class ExamCreate(SQLModel):
     title: str
     exam_date: date
-    is_active: bool = False
