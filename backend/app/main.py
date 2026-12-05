@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlmodel import Session
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db.seed import seed_default_programs
@@ -29,6 +32,24 @@ app.include_router(director_router)
 app.include_router(table_router)
 app.include_router(announcer_router)
 app.include_router(info_router)
+
+
+FRONTEND_DIST = Path(__file__).resolve().parent / "built_frontend" / "dist"
+if FRONTEND_DIST.exists():
+    # Serve compiled JS/CSS assets (/assets/...)
+    app.mount(
+        "/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets"
+    )
+
+    # Serve root files (like /logo.png) and fallback to index.html for React Router paths
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API route not found")
+        file_path = FRONTEND_DIST / full_path
+        if full_path and file_path.is_file():
+            return FileResponse(file_path)
+        return FileResponse(FRONTEND_DIST / "index.html")
 
 
 @app.get("/")
