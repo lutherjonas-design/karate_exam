@@ -25,6 +25,7 @@ const modes = [
     title: 'Ansager',
     description: 'Reihenfolge koordinieren und Prüflinge aufrufen.',
     symbol: '04',
+    tableSelector: true,
   },
   {
     href: '/admin',
@@ -35,7 +36,14 @@ const modes = [
 ]
 
 export function ModeSelectorPage() {
-  const [selectedTable, setSelectedTable] = useState('1')
+  const [selectedTables, setSelectedTables] = useState<Record<string, string>>({
+    '/table': '1',
+    '/announcer': '1',
+  })
+
+  function openTableCard(href: string) {
+    window.location.assign(`${href}/${selectedTables[href] ?? '1'}`)
+  }
 
   return (
     <main className="workspace mode-selector">
@@ -47,7 +55,21 @@ export function ModeSelectorPage() {
       <section className="mode-grid" aria-label="Prüfungsmodi">
         {modes.map((mode) => (
           mode.tableSelector ? (
-            <article className="mode-card mode-card-table" key={mode.href}>
+            <article
+              className="mode-card mode-card-table"
+              key={mode.href}
+              role="link"
+              tabIndex={0}
+              aria-label={`${mode.title}, Tisch ${selectedTables[mode.href] ?? '1'}`}
+              onClick={() => openTableCard(mode.href)}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  openTableCard(mode.href)
+                }
+              }}
+            >
               <div className="mode-card-main">
                 <span className="mode-symbol" aria-hidden="true">{mode.symbol}</span>
                 <span className="mode-card-arrow" aria-hidden="true">↗</span>
@@ -57,17 +79,24 @@ export function ModeSelectorPage() {
               <div className="table-entry">
                 <div className="table-entry-controls">
                   <select
-                    id="table-number"
-                    aria-label="Prüfungstisch auswählen"
-                    value={selectedTable}
+                    id={`table-number-${mode.symbol}`}
+                    aria-label={`${mode.title}: Prüfungstisch auswählen`}
+                    value={selectedTables[mode.href] ?? '1'}
                     onClick={(event) => event.stopPropagation()}
-                    onChange={(event) => setSelectedTable(event.target.value)}
+                    onChange={(event) => setSelectedTables((current) => ({
+                      ...current,
+                      [mode.href]: event.target.value,
+                    }))}
                   >
                     {Array.from({ length: 8 }, (_, index) => (
                       <option key={index + 1} value={index + 1}>Tisch {index + 1}</option>
                     ))}
                   </select>
-                  <a className="table-entry-button" href={`${mode.href}/${selectedTable}`}>
+                  <a
+                    className="table-entry-button"
+                    href={`${mode.href}/${selectedTables[mode.href] ?? '1'}`}
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     Öffnen <span aria-hidden="true">→</span>
                   </a>
                 </div>

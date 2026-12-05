@@ -1581,6 +1581,15 @@
   transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
+.mode-card-table {
+  cursor: pointer;
+}
+
+.mode-card-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .mode-card:hover {
   border-color: rgba(59, 130, 246, 0.55);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);

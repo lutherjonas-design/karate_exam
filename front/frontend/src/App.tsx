@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AppShell, type ThemeMode } from './components/AppShell'
 import { AdminPage } from './pages/AdminPage'
 import { AdminExamGroupsPage } from './pages/AdminExamGroupsPage'
+import { AnnouncerPage } from './pages/AnnouncerPage'
 import { DirectorPage } from './pages/DirectorPage'
 import { ModeSelectorPage } from './pages/ModeSelectorPage'
 import { ReceptionPage } from './pages/ReceptionPage'
@@ -35,6 +36,7 @@ function App() {
   const [theme, setTheme] = useState<ThemeMode>(readTheme)
   const route = window.location.pathname.replace(/\/+$/, '') || '/'
   const tableRoute = route.match(/^\/table(?:\/([1-8]))?$/)
+  const announcerRoute = route.match(/^\/announcer(?:\/([1-8]))?$/)
   const tableQuery = new URLSearchParams(window.location.search).get('table')
   const initialTable = tableRoute?.[1] ?? (tableQuery && /^[1-8]$/.test(tableQuery) ? tableQuery : '1')
   const examGroupsMatch = route.match(/^\/admin\/exams\/(\d+)$/)
@@ -52,6 +54,8 @@ function App() {
     page = <AdminPage />
   } else if (tableRoute) {
     page = <TableGradingPage tableNumber={Number(initialTable)} />
+  } else if (announcerRoute) {
+    page = <AnnouncerPage tableNumber={Number(announcerRoute[1] ?? '1')} />
   } else if (route === '/reception') {
     page = <ReceptionPage />
   } else if (route === '/director') {

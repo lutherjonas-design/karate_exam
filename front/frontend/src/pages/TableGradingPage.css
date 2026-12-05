@@ -129,7 +129,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 18px;
+  gap: 24px;
 }
 
 .grading-belt-block {
@@ -580,5 +580,11 @@
 
   .grading-page-footer {
     flex-direction: column;
+  }
+}
+
+@media (min-width: 1280px) {
+  .grading-belt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

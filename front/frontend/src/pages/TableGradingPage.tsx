@@ -113,6 +113,25 @@ function groupedPrograms(programs: ExamProgramItem[]) {
   return [...groups.entries()]
 }
 
+function getInitiallyCollapsedPillars(
+  roster: TableRosterRow[],
+  programs: ExamProgramItem[],
+) {
+  const collapsed = new Set<string>()
+  const targetBelts = new Set(roster.map((row) => row.participant.target_belt))
+
+  for (const targetBelt of targetBelts) {
+    const beltPillars = groupedPrograms(
+      programs.filter((program) => program.target_belt === targetBelt),
+    )
+    for (const [pillar] of beltPillars.slice(1)) {
+      collapsed.add(`${targetBelt}:${pillar}`)
+    }
+  }
+
+  return collapsed
+}
+
 function sumPointsForPrograms(
   participant: TableRosterRow,
   programIds: ReadonlySet<number>,
@@ -237,7 +256,8 @@ function TableBeltMatrix({
           </thead>
           <tbody>
             {rowsByPillar.map(([pillar, pillarPrograms]) => {
-              const pillarKey = `${belt?.int_value ?? 'unknown'}:${pillar}`
+              const targetBelt = participants[0]?.participant.target_belt ?? belt?.int_value
+              const pillarKey = `${targetBelt ?? 'unknown'}:${pillar}`
               const collapsed = collapsedPillars.has(pillarKey)
               const subcategories = new Map<string | null, ExamProgramItem[]>()
               for (const program of pillarPrograms) {
@@ -359,7 +379,7 @@ function SubcategoryRows({
         <tr className="grading-aspect-row" key={program.id}>
           <th className="grading-aspect-cell" scope="row" title={program.aspect}>
             <span>{aspectLabel(program.aspect)}</span>
-            {program.aspect.includes('|') && <small>{program.aspect}</small>}
+            {program.aspect.includes('|')}
           </th>
           {participants.map(({ participant, student, tasks }) => {
             const score = tasks.find((task) => task.exam_program_id === program.id)
@@ -492,6 +512,7 @@ export function TableGradingPage({ tableNumber }: { tableNumber: number }) {
       try {
         const loaded = await loadTableData(tableNumber, controller.signal)
         if (controller.signal.aborted) return
+        setCollapsedPillars(getInitiallyCollapsedPillars(loaded.roster, loaded.programs))
         setData({
           ...loaded,
           roster: applyPendingChanges(loaded.roster, queueRef.current),

@@ -19,6 +19,10 @@ def list_stances() -> dict[str, str]:
     return STANCE_LABELS
 
 
+@router.get("/tables")
+def table_amount
+
+
 @router.get("/direction")
 def list_direction() -> dict[str, str]:
     return DIRECTION_LABELS
