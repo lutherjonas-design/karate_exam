@@ -67,7 +67,7 @@ export function ModeSelectorPage() {
                       <option key={index + 1} value={index + 1}>Tisch {index + 1}</option>
                     ))}
                   </select>
-                  <a className="table-entry-button" href={`${mode.href}?table=${selectedTable}`}>
+                  <a className="table-entry-button" href={`${mode.href}/${selectedTable}`}>
                     Öffnen <span aria-hidden="true">→</span>
                   </a>
                 </div>

@@ -3,10 +3,10 @@ import { AppShell, type ThemeMode } from './components/AppShell'
 import { AdminPage } from './pages/AdminPage'
 import { AdminExamGroupsPage } from './pages/AdminExamGroupsPage'
 import { DirectorPage } from './pages/DirectorPage'
-import { GradingDashboard } from './pages/GradingDashboard'
 import { ModeSelectorPage } from './pages/ModeSelectorPage'
 import { ReceptionPage } from './pages/ReceptionPage'
 import { RoleModePage } from './pages/RoleModePage'
+import { TableGradingPage } from './pages/TableGradingPage'
 import './App.css'
 
 const roleModes: Record<string, { title: string; description: string }> = {
@@ -34,8 +34,9 @@ function readTheme(): ThemeMode {
 function App() {
   const [theme, setTheme] = useState<ThemeMode>(readTheme)
   const route = window.location.pathname.replace(/\/+$/, '') || '/'
-  const tableNumber = new URLSearchParams(window.location.search).get('table')
-  const initialTable = tableNumber && /^[1-8]$/.test(tableNumber) ? tableNumber : '1'
+  const tableRoute = route.match(/^\/table(?:\/([1-8]))?$/)
+  const tableQuery = new URLSearchParams(window.location.search).get('table')
+  const initialTable = tableRoute?.[1] ?? (tableQuery && /^[1-8]$/.test(tableQuery) ? tableQuery : '1')
   const examGroupsMatch = route.match(/^\/admin\/exams\/(\d+)$/)
 
   useEffect(() => {
@@ -49,8 +50,8 @@ function App() {
     page = <AdminExamGroupsPage examId={Number(examGroupsMatch[1])} />
   } else if (route === '/admin') {
     page = <AdminPage />
-  } else if (route === '/table') {
-    page = <GradingDashboard initialTable={initialTable} />
+  } else if (tableRoute) {
+    page = <TableGradingPage tableNumber={Number(initialTable)} />
   } else if (route === '/reception') {
     page = <ReceptionPage />
   } else if (route === '/director') {
