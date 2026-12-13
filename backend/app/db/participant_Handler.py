@@ -10,6 +10,7 @@ from ..models.student import Student, StudentCreate
 from .student_Handler import student_repository
 
 
+# All in interactions with the DB should run trough a handler, these functions should be isolated trough it's own table if possible.
 class ParticipantRepository:
     def get_unique_tables_active_group(
         self

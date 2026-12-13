@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from ..models.exam import Exam, ExamCreate
 
 
+# All in interactions with the DB should run trough a handler, these functions should be isolated trough it's own table if possible.
 class ExamRepository:
     def add(self, session: Session, exam: ExamCreate | dict) -> Exam:
         validated = ExamCreate.model_validate(exam)

@@ -4,6 +4,8 @@ from sqlite3 import Connection as SQLiteConnection
 from sqlalchemy import event, inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
+
+# the real Interaction with the DB, that gives the session, set's how there are used (write mode etc.)
 engine = create_engine(
     "sqlite:///./karate.db",
     connect_args={"check_same_thread": False},

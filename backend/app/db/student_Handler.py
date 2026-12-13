@@ -2,6 +2,7 @@ from ..models.student import Student, StudentCreate
 from sqlmodel import Session, select
 
 
+# All in interactions with the DB should run trough a handler, these functions should be isolated trough it's own table if possible.
 class StudentRepository:
     def add(self, session: Session, student: StudentCreate | dict) -> Student:
         validated = StudentCreate.model_validate(student)

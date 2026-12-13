@@ -5,6 +5,8 @@ from .participant_Handler import participant_repository
 from .score_Handler import score_repository
 from .student_Handler import student_repository
 
+# Basically just a look/ease of use class. It is used, to have the DB calls look like db.student.add for example
+
 class DBHandler:
     def __init__(
         self,

@@ -4,6 +4,8 @@ from ..enums import BeltStrEnum
 from ..models.exam_program import ExamProgram, ExamProgramCreate
 from .DB_Handler import db
 
+
+#this prefills the DB with the exam programm and provides some translations for shortcuts.
 STANCE_LABELS: dict[str, str] = {
     "SH": "Shizentai",
     "ZK": "Zenkutsu-Dachi",

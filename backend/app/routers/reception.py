@@ -14,6 +14,7 @@ from ..models.student import StudentCreate
 from ..models.exam_group import GroupStatus
 
 
+# user based API as preparation for auth
 router = APIRouter(prefix="/api/reception", tags=["reception"])
 
 def ensure_participant_unlocked(

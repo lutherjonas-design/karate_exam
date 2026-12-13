@@ -9,6 +9,7 @@ from ..models.exam_group import ExamGroupCreate
 from ..models.exam_program import ExamProgramCreate
 
 
+# user based API as preparation for auth
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 

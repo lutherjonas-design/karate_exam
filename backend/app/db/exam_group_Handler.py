@@ -5,6 +5,7 @@ from ..models.exam_group import ExamGroup, ExamGroupCreate, GroupStatus
 from ..models.participant import Participant
 
 
+# All in interactions with the DB should run trough a handler, these functions should be isolated trough it's own table if possible.
 class ExamGroupRepository:
     def add(self, session: Session, group: ExamGroupCreate | dict) -> ExamGroup:
         validated = ExamGroupCreate.model_validate(group)

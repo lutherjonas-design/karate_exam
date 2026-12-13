@@ -6,6 +6,7 @@ from ..db.DB_Handler import db
 from ..db.session import get_session
 
 
+# user based API as preparation for auth
 router = APIRouter(prefix="/api/announcer", tags=["announcer"])
 
 

@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from ..models.exam_program import ExamProgram, ExamProgramCreate
 
 
+# All in interactions with the DB should run trough a handler, these functions should be isolated trough it's own table if possible.
 class ExamProgramRepository:
     def add(
         self,
